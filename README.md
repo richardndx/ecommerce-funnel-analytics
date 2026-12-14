@@ -1,46 +1,41 @@
-# E-Commerce Sales Funnel & Channel Efficiency Analysis (BigQuery + Power BI)
+# E-Commerce Funnel Analytics & Experimentation
 
-## Executive Summary
-An end-to-end funnel, channel attribution, and product revenue analysis of **4,291 unique visitors**, **709 buyers**, and **$76,191.82 in gross revenue** across a 30-day window. Built using **Google BigQuery (SQL)** for event deduplication, time-to-conversion tracking, and funnel aggregation, and **Microsoft Power BI** for interactive executive reporting.
+[Power BI report](ecommerce_funnel.pbix) · [BigQuery queries](funnel_analysis.sql) · [Statistical analysis and A/B test design](statistics/README.md)
 
-![Dashboard Preview](dashboard_preview.png)
+**Where do shoppers leave the funnel?** Of 4,291 visitors, 1,338 added a product to their cart (31.2%). By the payment step, 709 of 770 shoppers completed a purchase (92.1%). The largest drop came before shoppers added an item.
 
----
+![Power BI report showing the purchase funnel, conversion by traffic source and daily revenue](dashboard_preview.png)
 
-## Key Business Insights
+## Dashboard results
 
-* **Primary Funnel Bottleneck (View-to-Cart):** Out of **4,291** unique visitors, **1,338 (31.2%)** added an item to their cart. However, once users reached the payment stage (**770**), **92.1% (709)** completed their purchase—indicating that conversion friction occurs upstream during product discovery and cart addition rather than during checkout or payment processing.
-* **Channel Efficiency vs. Volume:** **Organic** generated the highest traffic volume (**1,757** visitors, **17.1%** conversion), while **Email** delivered the strongest conversion efficiency (**33.9%** conversion across **449** visitors). **Social** drove high top-of-funnel volume (**1,261** visitors) but converted at only **6.7%**, signaling a high-impact opportunity to audit social landing pages and reallocate budget toward email capture and retargeting.
-* **Unit Economics & Product Mix:** Average Order Value (AOV) held steady at **$107.46** across **709** completed orders, with overall site conversion at **16.5%**. Top-performing SKU **`205`** led revenue at **$13,427.02** (**18.1%** conversion), followed closely by SKU **`101`** (**$13,127.79**, **16.5%** conversion).
+| Visitors | Buyers | Conversion | Gross revenue | Average order value |
+|---:|---:|---:|---:|---:|
+| 4,291 | 709 | 16.5% | $76,191.82 | $107.46 |
 
----
+Organic search brought in the most visitors (1,757). Email had the highest purchase rate (33.9%). Social traffic brought in 1,261 visitors and converted at 6.7%.
 
-## Tech Stack & Methodology
+The BigQuery queries count distinct users at each stage. The reporting window starts at midnight 30 days before the last event date and includes the partial final day. The Power BI report uses DAX measures and filters by channel and product.
 
-* **Data Warehouse & Transformation (Google BigQuery):**
-  * Deduplicated multi-stage user event logs (`page_view`, `add_to_cart`, `begin_checkout`, `add_payment_info`, `purchase`) using Common Table Expressions (CTEs) and conditional distinct aggregation (`COUNT(DISTINCT CASE WHEN ...)`).
-  * Built rolling 30-day window filters anchored to the maximum dataset timestamp (`DATE_SUB` / `TIMESTAMP_DIFF`) to measure stage-to-stage conversion rates, average view-to-cart and cart-to-purchase journey times, and SKU-level unit economics.
-* **Business Intelligence & Visualization (Power BI):**
-  * Authored custom DAX measures (`Visitors`, `Buyers`, `Overall Conversion %`, `Total Revenue`, and `Average Order Value`) with explicit `CALCULATE` and `DISTINCTCOUNT` filters.
-  * Designed a clean executive layout featuring KPI summary cards, a 5-stage conversion funnel, a dual-axis channel volume vs. conversion combo chart, a 30-day revenue trend line, and interactive `traffic_source` and `product_id` slicers.
+## Why test the social landing page?
 
----
+The [event log](user_events.csv) contains 9,381 events from 5,000 users. To give each visitor the same opportunity to convert, the analysis follows users for 24 hours after their first page view. That leaves 4,857 users with complete follow-up across the full dataset, a different population from the dashboard.
 
-## Repository Structure
+| First-touch channel | Added to cart within 24 hours | Rate |
+|---|---:|---:|
+| Social | 194 of 1,426 | 13.60% |
+| Organic | 649 of 1,983 | 32.73% |
 
-```text
-ecommerce-funnel-analytics/
-├── README.md                   # Project overview, executive findings, and methodology
-├── dashboard_preview.png       # Static preview of the Power BI executive dashboard
-├── ecommerce_funnel.pbix       # Interactive Power BI Desktop report file
-├── sql/
-│   └── funnel_analysis.sql     # Complete BigQuery SQL suite (funnel, timing, revenue, SKU)
-└── data/
-    └── user_events.csv         # Anonymized source event log dataset
+Social visitors added items to their carts **19.1 percentage points less often** than organic visitors (95% CI for social minus organic, −21.81 to −16.36 points). The channels may attract shoppers with different purchase intent. A randomized test can isolate the effect of a page change.
+
+**Proposed A/B test.** Randomly assign 4,472 eligible social visitors to the current page or a version with a more prominent add-to-cart button. With 2,236 users per arm, the design has 80% power to detect a 3 percentage point increase at a two-sided 5% significance level. Monitor purchase conversion and revenue per user alongside cart conversion. The experiment has not run.
+
+## Reproduce the analysis
+
+Run from the repository root with Python 3.10 or later. The analysis uses the standard library.
+
+```sh
+python statistics/analyze.py user_events.csv
+python -m unittest discover -s statistics -v
 ```
 
----
-
-## How to Explore This Project
-1. **View the SQL Logic:** Open `sql/funnel_analysis.sql` to review the BigQuery CTEs for channel attribution, journey duration, and SKU conversion rates.
-2. **Interact with the Dashboard:** Download `ecommerce_funnel.pbix` and open it in **Power BI Desktop** to filter dynamically by `traffic_source` (`organic`, `social`, `paid_ads`, `email`) or individual `product_id`s.
+[Python analysis](statistics/analyze.py) · [Cohort SQL](statistics/cohort.sql) · [Saved results](statistics/historical_results.json) · [Test cases](statistics/test_analyze.py)
