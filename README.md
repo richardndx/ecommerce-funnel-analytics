@@ -35,7 +35,7 @@ Social visitors were **19.1 percentage points** less likely to add an item to th
 
 ## Reproduce the Analysis
 
-Run from the repository root to reproduce the [saved results](statistics/historical_results.json) and run the [tests](statistics/test_analyze.py).
+See the [setup guide](INSTALL.md) for BigQuery and Power BI. Run these Python commands from the repository root to reproduce the [saved results](statistics/historical_results.json) and run the [tests](statistics/test_analyze.py).
 
 ```bash
 python statistics/analyze.py user_events.csv
