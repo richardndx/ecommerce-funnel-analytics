@@ -4,6 +4,14 @@
 
 **Where do shoppers leave the funnel?** Of 4,291 visitors, 1,338 added a product to their cart (31.2%). By the payment step, 709 of 770 shoppers completed a purchase (92.1%). The largest drop came before shoppers added an item.
 
+## Recommendation for the growth team
+
+**Test a more visible add-to-cart button for social visitors before investing in a checkout redesign.** In the 24-hour cohort, 13.6% of social visitors added an item to their cart, compared with 32.7% of organic visitors. The gap identifies where to investigate. Differences in shopper intent could also explain it.
+
+**What would success look like?** A lift from 13.6% to 16.6% would mean **30 additional shoppers adding to cart per 1,000 eligible social visitors**. That is the test’s design target. The revenue impact remains unknown.
+
+**Rollout decision.** Run the [4,472-user randomized test](statistics/README.md). Expand only if the lift is statistically credible and commercially worthwhile, and the results rule out unacceptable declines in purchase conversion and revenue per user. If carts increase while purchases fall, investigate the extra drop-off before expanding.
+
 ![Power BI report showing the purchase funnel, conversion by traffic source and daily revenue](dashboard_preview.png)
 
 ## Dashboard results
